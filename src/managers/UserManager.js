@@ -12,6 +12,14 @@ export const getProfile = (id) => {
   }).then(res => res.json())
 }
 
+export const updateProfile = (id, data) => {
+  return fetch(`${API}/profiles/${id}`, {
+    method: 'PUT',
+    headers: { ...authHeader(), 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  }).then(res => res.json())
+}
+
 export const deactivateUser = (id) => {
   return fetch(`${API}/profiles/${id}/deactivate`, {
     method: "PUT",
