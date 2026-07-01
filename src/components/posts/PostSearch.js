@@ -1,23 +1,47 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Link, useSearchParams } from "react-router-dom"
 import { searchPosts } from "../../managers/PostManager"
 
 export const PostSearch = () => {
-  const [searchParams] = useSearchParams()
+  const [searchParams, setSearchParams] = useSearchParams()
   const [posts, setPosts] = useState([])
-  const query = searchParams.get("q") || ""
+  const q = searchParams.get("q") || ""
+  const author = searchParams.get("author") || ""
+  const qRef = useRef()
+  const authorRef = useRef()
 
   useEffect(() => {
-    if (query) {
-      searchPosts(query).then(setPosts)
+    if (q || author) {
+      searchPosts({ q, author }).then(setPosts)
     } else {
       setPosts([])
     }
-  }, [query])
+  }, [q, author])
+
+  const handleSearch = (e) => {
+    e.preventDefault()
+    const params = {}
+    if (qRef.current.value) params.q = qRef.current.value
+    if (authorRef.current.value) params.author = authorRef.current.value
+    setSearchParams(params)
+  }
 
   return (
     <div className="container mt-4">
-      <h2 className="title is-4">Search results for &ldquo;{query}&rdquo;</h2>
+      <form onSubmit={handleSearch} className="mb-4">
+        <div className="field is-grouped">
+          <div className="control is-expanded">
+            <input className="input" type="text" placeholder="Search by title" defaultValue={q} ref={qRef} />
+          </div>
+          <div className="control is-expanded">
+            <input className="input" type="text" placeholder="Search by author" defaultValue={author} ref={authorRef} />
+          </div>
+          <div className="control">
+            <button className="button is-primary" type="submit">Search</button>
+          </div>
+        </div>
+      </form>
+      <h2 className="title is-4">Search results</h2>
       {posts.length === 0 ? (
         <p>No posts found.</p>
       ) : (
