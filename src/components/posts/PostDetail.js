@@ -39,9 +39,14 @@ export const PostDetail = ({ isAdmin }) => {
   return (
     <section className="section">
       <div className="container">
+        {isAuthor && !post.approved && (
+          <div className="notification is-warning">
+            <strong>This post is pending review.</strong> It will appear publicly once an admin approves it.
+          </div>
+        )}
         <h1 className="title">{post.title}</h1>
         <p className="subtitle">
-          By {post.user.username}
+          By <Link to={`/profiles/${post.user.id}`}>{post.user.username}</Link>
           {post.category && <> &middot; {post.category.label}</>}
           {post.publication_date && (
             <> &middot; {formatPublicationDate(post.publication_date)}</>
